@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Backend secrets
+be/.env
+be/uploads/
+be/models/
+
+# Frontend
+fe/.env
+fe/node_modules/
+fe/dist/
+
+# Root
+node_modules/
+dist/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

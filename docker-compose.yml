@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: animal_detection_db-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: animal_detection_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d animal_detection_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./be
+      dockerfile: Dockerfile
+    container_name: animalvision-backend
+    restart: unless-stopped
+    env_file:
+      - ./be/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./be/uploads:/app/uploads
+      - ./be/models:/app/models
+
+  frontend:
+    build:
+      context: ./fe
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000/api
+    container_name: animalvision-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  postgres_data:
